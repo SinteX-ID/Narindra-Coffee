@@ -33,6 +33,7 @@ return [
     'logo' => 'Logo',
     'receipt_footer' => 'Footer Struk',
     'paper_width' => 'Lebar Kertas Struk',
+    'auto_print_receipt' => 'Cetak otomatis setelah lunas',
     'denominations' => 'Pecahan Uang',
     'late_threshold' => 'Ambang Terlambat Barista (menit)',
     'poll_interval' => 'Interval Polling (detik)',

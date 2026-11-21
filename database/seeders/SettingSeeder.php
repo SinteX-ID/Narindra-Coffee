@@ -19,6 +19,7 @@ class SettingSeeder extends Seeder
             'logo_path' => null,
             'receipt_footer' => 'Terima kasih telah berkunjung.',
             'paper_width' => '58',
+            'auto_print_receipt' => '0',
             'denominations' => json_encode([100000, 50000, 20000, 10000, 5000, 2000, 1000]),
             'late_threshold_minutes' => '10',
             'poll_interval_seconds' => '4',

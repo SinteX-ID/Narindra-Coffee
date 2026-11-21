@@ -13,6 +13,7 @@ use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
 use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
 use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
+use App\Http\Controllers\Kasir\StrukController as KasirStrukController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -39,6 +40,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/orders', [KasirOrderController::class, 'store'])->name('orders.store');
         Route::patch('/orders/{order}/cancel', [KasirOrderController::class, 'cancel'])->name('orders.cancel');
         Route::get('/pembayaran/{order}', [KasirPaymentController::class, 'show'])->name('payment.show');
+        Route::post('/pembayaran/{order}', [KasirPaymentController::class, 'store'])->name('payment.store');
+        Route::get('/struk/{order}', [KasirStrukController::class, 'show'])->name('struk.show');
     });
 
     Route::get('/barista', [DashboardController::class, 'index'])

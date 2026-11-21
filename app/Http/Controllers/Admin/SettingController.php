@@ -41,6 +41,7 @@ class SettingController extends Controller
                 'logo_path' => setting('logo_path'),
                 'receipt_footer' => setting('receipt_footer', ''),
                 'paper_width' => setting('paper_width', '58'),
+                'auto_print_receipt' => setting('auto_print_receipt', '0'),
                 'denominations' => is_array($denominations) ? implode(', ', $denominations) : '',
                 'late_threshold_minutes' => setting('late_threshold_minutes', 10),
                 'poll_interval_seconds' => setting('poll_interval_seconds', 4),
@@ -52,7 +53,7 @@ class SettingController extends Controller
     {
         $old = [];
 
-        foreach ([...self::TEXT_KEYS, 'denominations', 'logo_path'] as $key) {
+        foreach ([...self::TEXT_KEYS, 'denominations', 'logo_path', 'auto_print_receipt'] as $key) {
             $old[$key] = setting($key);
         }
 
@@ -64,6 +65,7 @@ class SettingController extends Controller
 
         $values['denominations'] = json_encode($request->denominations());
         $values['logo_path'] = $old['logo_path'];
+        $values['auto_print_receipt'] = $request->boolean('auto_print_receipt') ? '1' : '0';
 
         if ($request->hasFile('logo')) {
             $values['logo_path'] = $this->images->store($request->file('logo'), 'settings');

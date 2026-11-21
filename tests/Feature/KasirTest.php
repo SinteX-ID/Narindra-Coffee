@@ -266,7 +266,8 @@ it('halaman pembayaran placeholder hanya bisa dibuka oleh kasir pemilik order', 
     $this->actingAs($this->kasir)
         ->get(route('kasir.payment.show', $order))
         ->assertOk()
-        ->assertSee('Phase 5');
+        ->assertSee('Ringkasan order')
+        ->assertSee('Metode pembayaran');
 
     $otherKasir = User::factory()->role(Role::Kasir)->create();
 

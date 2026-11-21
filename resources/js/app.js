@@ -252,5 +252,61 @@ window.kasirApp = function (data) {
     };
 };
 
+window.paymentApp = function (data) {
+    const start = Number(data.initialAmount) || 0;
+
+    return {
+        total: Number(data.total) || 0,
+        denominations: Array.isArray(data.denominations) ? data.denominations : [],
+        method: data.oldMethod || 'tunai',
+        amount: start,
+        display: start ? window.formatNumber(start) : '',
+        reference: data.oldReference || '',
+        busy: false,
+
+        get change() {
+            return this.method === 'tunai' ? Math.max(0, this.amount - this.total) : 0;
+        },
+
+        get canSubmit() {
+            return !this.busy && (this.method !== 'tunai' || this.amount >= this.total);
+        },
+
+        setMethod(value) {
+            if (this.busy) {
+                return;
+            }
+
+            this.method = value;
+
+            if (value !== 'tunai') {
+                this.amount = this.total;
+                this.display = this.total ? window.formatNumber(this.total) : '';
+            }
+        },
+
+        setAmount(value) {
+            this.amount = Math.max(0, Number(value) || 0);
+            this.display = this.amount ? window.formatNumber(this.amount) : '';
+        },
+
+        onInput() {
+            const digits = String(this.display).replace(/\D/g, '');
+            this.setAmount(digits);
+        },
+
+        press(key) {
+            if (key === 'del') {
+                this.setAmount(String(this.amount).slice(0, -1));
+            } else {
+                this.setAmount(`${this.amount}${key}`);
+            }
+        },
+
+        submit() {
+            this.busy = true;
+        },
+    };
+};
 window.Alpine = Alpine;
 Alpine.start();

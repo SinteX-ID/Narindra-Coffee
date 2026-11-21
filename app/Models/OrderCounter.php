@@ -16,7 +16,7 @@ class OrderCounter extends Model
     protected function casts(): array
     {
         return [
-            'business_date' => 'date',
+            'business_date' => 'date:Y-m-d',
             'last_no' => 'integer',
         ];
     }

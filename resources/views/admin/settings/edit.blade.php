@@ -16,7 +16,16 @@
                 :options="['58' => '58 mm', '80' => '80 mm']"
                 :selected="$settings['paper_width']"
                 required
-            />
+            />            <label class="flex min-h-11 items-center gap-3 rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold">
+                <input
+                    type="checkbox"
+                    name="auto_print_receipt"
+                    value="1"
+                    class="h-5 w-5"
+                    @checked($settings['auto_print_receipt'] === '1')
+                >
+                {{ __('admin.auto_print_receipt') }}
+            </label>
 
             <div>
                 <x-input label="{{ __('admin.logo') }} (JPG/PNG/WebP, maks. 2 MB)" name="logo" type="file" accept="image/jpeg,image/png,image/webp" />

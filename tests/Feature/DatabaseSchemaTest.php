@@ -26,8 +26,9 @@ it('mengisi user, kategori, produk, dan pengaturan default', function () {
         ->and(User::where('username', 'kasir1')->first()->role)->toBe(Role::Kasir)
         ->and(Category::count())->toBe(4)
         ->and(Product::count())->toBe(9)
-        ->and(Setting::count())->toBe(10)
-        ->and(Setting::where('key', 'paper_width')->first()->value)->toBe('58');
+        ->and(Setting::count())->toBe(11)
+        ->and(Setting::where('key', 'paper_width')->first()->value)->toBe('58')
+        ->and(Setting::where('key', 'auto_print_receipt')->first()->value)->toBe('0');
 });
 
 it('memiliki relasi antar model utama', function () {

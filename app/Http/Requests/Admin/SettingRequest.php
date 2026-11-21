@@ -21,6 +21,7 @@ class SettingRequest extends FormRequest
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
             'paper_width' => ['required', 'in:58,80'],
+            'auto_print_receipt' => ['nullable', 'boolean'],
             'denominations' => ['required', 'string', 'max:500'],
             'late_threshold_minutes' => ['required', 'integer', 'min:0', 'max:1440'],
             'poll_interval_seconds' => ['required', 'integer', 'min:1', 'max:60'],

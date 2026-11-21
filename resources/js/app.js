@@ -590,5 +590,107 @@ window.baristaApp = function (data) {
         },
     };
 };
+window.closingApp = function (data) {
+    return {
+        step: 1,
+        denominations: data.denominations || [],
+        note: data.note || '',
+        confirmInProgress: Boolean(data.confirmInProgress),
+        openConfirm: false,
+        busy: false,
+
+        get countedCash() {
+            return this.denominations.reduce((total, row) => {
+                return total + Number(row.denomination) * (Number(row.quantity) || 0);
+            }, 0);
+        },
+
+        get variance() {
+            return this.countedCash - Number(data.expectedCash);
+        },
+
+        get varianceLabel() {
+            if (this.variance === 0) {
+                return 'Sesuai';
+            }
+
+            return this.variance > 0 ? 'Lebih' : 'Kurang';
+        },
+
+        get varianceIcon() {
+            if (this.variance === 0) {
+                return '[=]';
+            }
+
+            return this.variance > 0 ? '[+]' : '[-]';
+        },
+
+        money(value) {
+            return 'Rp ' + Number(value).toLocaleString('id-ID');
+        },
+
+        get canLeaveFirst() {
+            return Number(data.pendingCount) === 0
+                && (Number(data.inProgressCount) === 0 || this.confirmInProgress);
+        },
+
+        get canLeaveSecond() {
+            return this.variance === 0 || this.note.trim() !== '';
+        },
+
+        increment(row) {
+            row.quantity = Math.min(1000000, (Number(row.quantity) || 0) + 1);
+        },
+
+        decrement(row) {
+            row.quantity = Math.max(0, (Number(row.quantity) || 0) - 1);
+        },
+
+        setQuantity(row, value) {
+            const parsed = parseInt(value, 10);
+
+            if (!Number.isFinite(parsed) || parsed < 0) {
+                row.quantity = 0;
+                return;
+            }
+
+            row.quantity = Math.min(1000000, parsed);
+        },
+
+        next() {
+            if (this.step === 1 && !this.canLeaveFirst) {
+                return;
+            }
+
+            if (this.step === 2 && !this.canLeaveSecond) {
+                return;
+            }
+
+            this.step = Math.min(3, this.step + 1);
+        },
+
+        back() {
+            this.step = Math.max(1, this.step - 1);
+        },
+
+        submit() {
+            if (!this.canLeaveSecond) {
+                return;
+            }
+
+            this.openConfirm = true;
+        },
+
+        confirmClose() {
+            if (this.busy) {
+                return;
+            }
+
+            this.busy = true;
+            document.getElementById('closing-form').submit();
+        },
+    };
+};
+
 window.Alpine = Alpine;
 Alpine.start();

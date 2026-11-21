@@ -13,9 +13,14 @@
                         Shift dibuka {{ $shift->opened_at->format('H:i') }} · {{ tanggal_id($shift->business_date) }}
                     </p>
                 </div>
-                <span class="rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-semibold">
-                    Modal awal: {{ rupiah($shift->opening_cash) }}
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm font-semibold">
+                        Modal awal: {{ rupiah($shift->opening_cash) }}
+                    </span>
+                    <a href="{{ route('kasir.closing.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] px-4 text-sm font-semibold">
+                        Tutup Shift
+                    </a>
+                </div>
             </div>
         </x-card>
 

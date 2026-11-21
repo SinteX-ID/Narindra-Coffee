@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Barista\BaristaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\Kasir\ClosingController as KasirClosingController;
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
 use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
@@ -43,6 +44,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/pembayaran/{order}', [KasirPaymentController::class, 'show'])->name('payment.show');
         Route::post('/pembayaran/{order}', [KasirPaymentController::class, 'store'])->name('payment.store');
         Route::get('/struk/{order}', [KasirStrukController::class, 'show'])->name('struk.show');
+        Route::get('/closing', [KasirClosingController::class, 'index'])->name('closing.index');
+        Route::post('/closing/{shift}', [KasirClosingController::class, 'store'])->name('closing.store');
+        Route::get('/closing/{shift}', [KasirClosingController::class, 'summary'])->name('closing.summary');
     });
 
     Route::middleware('role:barista,owner,admin')->prefix('barista')->name('barista.')->group(function () {

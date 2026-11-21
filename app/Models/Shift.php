@@ -25,6 +25,10 @@ class Shift extends Model
         'variance',
         'variance_note',
         'status',
+        'closing_token',
+        'cash_sales',
+        'qris_total',
+        'transfer_total',
     ];
 
     protected function casts(): array
@@ -37,6 +41,9 @@ class Shift extends Model
             'expected_cash' => 'integer',
             'counted_cash' => 'integer',
             'variance' => 'integer',
+            'cash_sales' => 'integer',
+            'qris_total' => 'integer',
+            'transfer_total' => 'integer',
             'status' => ShiftStatus::class,
         ];
     }

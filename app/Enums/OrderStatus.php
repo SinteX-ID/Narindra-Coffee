@@ -9,4 +9,15 @@ enum OrderStatus: string
     case Proses = 'proses';
     case Selesai = 'selesai';
     case Dibatalkan = 'dibatalkan';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::MenungguBayar => 'Menunggu bayar',
+            self::Antre => 'Antre',
+            self::Proses => 'Proses',
+            self::Selesai => 'Selesai',
+            self::Dibatalkan => 'Dibatalkan',
+        };
+    }
 }

@@ -308,5 +308,287 @@ window.paymentApp = function (data) {
         },
     };
 };
+window.baristaApp = function (data) {
+    const ACK_KEY = 'barista-cancelled-ack';
+
+    const readAck = () => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(ACK_KEY) || '{}');
+            return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (error) {
+            return {};
+        }
+    };
+
+    const pad = (value) => String(value).padStart(2, '0');
+
+    return {
+        payload: data.payload,
+        canManage: Boolean(data.canManage),
+        pollInterval: Math.max(1, Number(data.pollInterval) || 4),
+        soundUrl: data.soundUrl,
+        ordersUrl: data.ordersUrl,
+        etag: data.payload.etag || '',
+        startUrlTemplate: data.startUrlTemplate,
+        finishUrlTemplate: data.finishUrlTemplate,
+        csrfToken: data.csrfToken,
+
+        activeTab: 'antre',
+        search: '',
+        now: Date.now(),
+        serverOffset: 0,
+        seenIds: new Set((data.payload.orders || []).map((order) => order.id)),
+        acknowledged: readAck(),
+        soundEnabled: localStorage.getItem('barista-sound') === '1',
+        soundNotice: '',
+        offline: false,
+        polling: false,
+        busyId: null,
+        conflictMessage: '',
+        pollTimer: null,
+        tickTimer: null,
+
+        init() {
+            this.serverOffset = Date.parse(this.payload.server_now) - Date.now();
+            this.tickTimer = setInterval(() => {
+                this.now = Date.now();
+            }, 1000);
+
+            this.startPolling();
+            document.addEventListener('visibilitychange', () => this.onVisibilityChange());
+        },
+
+        get counts() {
+            return this.payload.counts || { antre: 0, proses: 0, selesai: 0 };
+        },
+
+        get activeOrders() {
+            const query = String(this.search).trim().toLowerCase();
+
+            return (this.payload.orders || []).filter((order) => {
+                if (order.status !== this.activeTab) {
+                    return false;
+                }
+
+                if (!query) {
+                    return true;
+                }
+
+                return [order.order_no, order.table_label, order.customer_name]
+                    .some((value) => String(value || '').toLowerCase().includes(query));
+            });
+        },
+
+        get cancelledOrders() {
+            return (this.payload.orders || []).filter(
+                (order) => order.status === 'dibatalkan' && !this.acknowledged[order.id],
+            );
+        },
+
+        startPolling() {
+            if (this.pollTimer) {
+                clearInterval(this.pollTimer);
+            }
+
+            this.pollTimer = setInterval(() => this.poll(), this.pollInterval * 1000);
+        },
+
+        onVisibilityChange() {
+            if (document.hidden) {
+                if (this.pollTimer) {
+                    clearInterval(this.pollTimer);
+                    this.pollTimer = null;
+                }
+
+                return;
+            }
+
+            this.startPolling();
+            this.poll();
+        },
+
+        async poll() {
+            if (this.polling) {
+                return;
+            }
+
+            this.polling = true;
+
+            try {
+                const response = await fetch(this.ordersUrl, {
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'If-None-Match': this.etag || '',
+                    },
+                });
+
+                if (response.status === 304) {
+                    this.offline = false;
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Polling gagal');
+                }
+
+                const payload = await response.json();
+                const previousIds = new Set((this.payload.orders || []).map((order) => order.id));
+                const fresh = (payload.orders || []).filter(
+                    (order) => order.status === 'antre' && !previousIds.has(order.id) && !this.seenIds.has(order.id),
+                );
+
+                this.payload = payload;
+                this.etag = response.headers.get('ETag') || payload.etag || '';
+                this.serverOffset = Date.parse(payload.server_now) - Date.now();
+                this.offline = false;
+
+                (payload.orders || []).forEach((order) => this.seenIds.add(order.id));
+
+                if (fresh.length > 0 && this.soundEnabled && document.visibilityState === 'visible') {
+                    this.playSound();
+                }
+            } catch (error) {
+                this.offline = true;
+            } finally {
+                this.polling = false;
+            }
+        },
+
+        switchTab(tab) {
+            this.activeTab = tab;
+            this.conflictMessage = '';
+        },
+
+        elapsedSeconds(order) {
+            const base = order.started_at || order.queued_at || order.done_at;
+            const start = Date.parse(base || '');
+
+            if (!Number.isFinite(start)) {
+                return 0;
+            }
+
+            return Math.max(0, Math.floor((this.now + this.serverOffset - start) / 1000));
+        },
+
+        elapsedLabel(order) {
+            const total = this.elapsedSeconds(order);
+            const hours = Math.floor(total / 3600);
+            const minutes = Math.floor((total % 3600) / 60);
+            const seconds = total % 60;
+
+            return hours > 0
+                ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+                : `${pad(minutes)}:${pad(seconds)}`;
+        },
+
+        isLate(order) {
+            if (order.status === 'selesai' || order.status === 'dibatalkan') {
+                return false;
+            }
+
+            const threshold = (Number(this.payload.late_threshold_minutes) || 10) * 60;
+
+            return this.elapsedSeconds(order) > threshold;
+        },
+
+        statusIcon(status) {
+            return {
+                antre: '[]',
+                proses: '>>',
+                selesai: 'OK',
+                dibatalkan: 'XX',
+            }[status] || '[]';
+        },
+
+        locationLabel(order) {
+            if (order.table_label) {
+                return `Meja ${order.table_label}`;
+            }
+
+            if (order.customer_name) {
+                return order.customer_name;
+            }
+
+            return '-';
+        },
+
+        enableSound() {
+            try {
+                const audio = new Audio(this.soundUrl);
+
+                audio.play()
+                    .then(() => {
+                        this.soundEnabled = true;
+                        this.soundNotice = 'Suara notifikasi aktif.';
+                        localStorage.setItem('barista-sound', '1');
+                    })
+                    .catch(() => {
+                        this.soundNotice = 'Browser memblokir suara. Ketuk tombol ini sekali lagi.';
+                    });
+            } catch (error) {
+                this.soundNotice = 'Browser tidak mendukung suara notifikasi.';
+            }
+        },
+
+        disableSound() {
+            this.soundEnabled = false;
+            this.soundNotice = '';
+            localStorage.removeItem('barista-sound');
+        },
+
+        playSound() {
+            try {
+                const audio = new Audio(this.soundUrl);
+                audio.volume = 0.6;
+                audio.play().catch(() => {});
+            } catch (error) {
+                // Suara bukan fitur kritis.
+            }
+        },
+
+        acknowledge(order) {
+            this.acknowledged = { ...this.acknowledged, [order.id]: true };
+            localStorage.setItem(ACK_KEY, JSON.stringify(this.acknowledged));
+        },
+
+        async transition(order, action) {
+            if (!this.canManage || this.busyId) {
+                return;
+            }
+
+            this.busyId = order.id;
+            this.conflictMessage = '';
+
+            try {
+                const template = action === 'start' ? this.startUrlTemplate : this.finishUrlTemplate;
+                const response = await fetch(template.replace('__ID__', String(order.id)), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                    },
+                    body: '{}',
+                });
+                const result = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    this.conflictMessage = result.message || 'Status berubah. Data akan disegarkan.';
+                    await this.poll();
+                    return;
+                }
+
+                await this.poll();
+            } catch (error) {
+                this.offline = true;
+                this.conflictMessage = 'Tidak terhubung. Status belum berubah.';
+            } finally {
+                this.busyId = null;
+            }
+        },
+    };
+};
 window.Alpine = Alpine;
 Alpine.start();

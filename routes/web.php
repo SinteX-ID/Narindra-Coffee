@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Barista\BaristaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
@@ -44,9 +45,18 @@ Route::middleware('auth')->group(function () {
         Route::get('/struk/{order}', [KasirStrukController::class, 'show'])->name('struk.show');
     });
 
-    Route::get('/barista', [DashboardController::class, 'index'])
-        ->middleware('role:barista')
-        ->name('barista.index');
+    Route::middleware('role:barista,owner,admin')->prefix('barista')->name('barista.')->group(function () {
+        Route::get('/', [BaristaController::class, 'index'])->name('index');
+        Route::get('/orders', [BaristaController::class, 'orders'])->name('orders');
+
+        Route::post('/orders/{order}/start', [BaristaController::class, 'start'])
+            ->middleware('role:barista')
+            ->name('orders.start');
+
+        Route::post('/orders/{order}/finish', [BaristaController::class, 'finish'])
+            ->middleware('role:barista')
+            ->name('orders.finish');
+    });
 
     Route::get('/owner', [DashboardController::class, 'index'])
         ->middleware('role:owner')

@@ -1,0 +1,50 @@
+# Environment & rahasia
+.env*
+!.env.example
+
+# Sistem operasi / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+/.fleet
+/.zed
+/.nova
+/.codex
+/.cursor/
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+auth.json
+
+# Dependensi & aset build
+node_modules/
+vendor/
+next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.vite/
+.cache/
+build/
+dist/
+out/
+/public/build
+/public/hot
+/public/fonts-manifest.dev.json
+/public/storage
+
+# Cache & log test
+*.log
+coverage/
+.phpunit.result.cache
+/.phpunit.cache
+
+# Kunci & storage lokal
+/storage/*.key
+/storage/pail
+
+# Python (cadangan)
+__pycache__/
+.venv/

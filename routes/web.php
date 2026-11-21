@@ -1,0 +1,73 @@
+<?php
+
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoController;
+use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
+use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
+use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
+use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
+use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return redirect(auth()->check() ? auth()->user()->role->home() : route('login'));
+})->name('home');
+
+Route::get('/login', [LoginController::class, 'showLoginForm'])
+    ->middleware('guest')
+    ->name('login');
+
+Route::post('/login', [LoginController::class, 'store'])
+    ->middleware('guest')
+    ->name('login.store');
+
+Route::post('/logout', [LoginController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::middleware('role:kasir')->prefix('kasir')->name('kasir.')->group(function () {
+        Route::get('/', [KasirDashboardController::class, 'index'])->name('index');
+        Route::post('/shift', [KasirShiftController::class, 'store'])->name('shift.store');
+        Route::get('/menu', [KasirMenuController::class, 'index'])->name('menu');
+        Route::post('/orders', [KasirOrderController::class, 'store'])->name('orders.store');
+        Route::patch('/orders/{order}/cancel', [KasirOrderController::class, 'cancel'])->name('orders.cancel');
+        Route::get('/pembayaran/{order}', [KasirPaymentController::class, 'show'])->name('payment.show');
+    });
+
+    Route::get('/barista', [DashboardController::class, 'index'])
+        ->middleware('role:barista')
+        ->name('barista.index');
+
+    Route::get('/owner', [DashboardController::class, 'index'])
+        ->middleware('role:owner')
+        ->name('owner.index');
+
+    Route::get('/admin', [AdminDashboardController::class, 'index'])
+        ->middleware('role:admin')
+        ->name('admin.index');
+
+    Route::prefix('admin')
+        ->name('admin.')
+        ->middleware('role:admin')
+        ->group(function () {
+            Route::resource('categories', AdminCategoryController::class)->except(['show', 'destroy']);
+            Route::resource('products', AdminProductController::class)->except('show');
+            Route::patch('products/{product}/sold-out', [AdminProductController::class, 'toggleSoldOut'])
+                ->name('products.sold-out');
+            Route::resource('users', AdminUserController::class)->except('show');
+            Route::patch('users/{user}/password', [AdminUserController::class, 'resetPassword'])
+                ->name('users.password');
+            Route::get('settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+        });
+
+    Route::get('/komponen', [DemoController::class, 'index'])
+        ->name('components.demo');
+});

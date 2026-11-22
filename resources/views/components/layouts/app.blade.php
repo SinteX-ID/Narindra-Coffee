@@ -54,7 +54,7 @@
                 <a href="{{ $homeUrl }}" class="flex min-w-0 items-center gap-3">
                     @if ($logoPath)
                         <img
-                            src="{{ asset('storage/'.$logoPath) }}"
+                            src="{{ upload_url($logoPath) }}"
                             alt="Logo {{ $storeName }}"
                             class="h-10 w-10 shrink-0 rounded border border-[var(--color-border)] object-cover"
                         >
@@ -99,6 +99,12 @@
                             </a>
                             <a href="{{ route('admin.settings.edit') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
                                 Pengaturan
+                            </a>
+                            <a href="{{ route('admin.backups.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
+                                Backup
+                            </a>
+                            <a href="{{ route('admin.system.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
+                                Sistem
                             </a>
                         @else
                             <a href="{{ route('components.demo') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">

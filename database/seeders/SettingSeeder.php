@@ -13,7 +13,7 @@ class SettingSeeder extends Seeder
     public function run(): void
     {
         $settings = [
-            'store_name' => 'Narindra Coffee',
+            'store_name' => 'Kedai Kopi',
             'store_address' => '',
             'store_phone' => '',
             'logo_path' => null,

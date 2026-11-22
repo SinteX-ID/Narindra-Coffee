@@ -28,7 +28,7 @@
                 <x-card>
                     <div class="flex gap-3">
                         @if ($product->image_path)
-                            <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" class="h-16 w-16 shrink-0 rounded border border-[var(--color-border)] object-cover">
+                            <img src="{{ upload_url($product->image_path) }}" alt="{{ $product->name }}" class="h-16 w-16 shrink-0 rounded border border-[var(--color-border)] object-cover">
                         @else
                             <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded border border-[var(--color-border)] text-xs text-[var(--color-muted)]">Tanpa gambar</div>
                         @endif
@@ -79,7 +79,7 @@
                                 <td class="py-3 pr-4">
                                     <div class="flex items-center gap-3">
                                         @if ($product->image_path)
-                                            <img src="{{ asset('storage/'.$product->image_path) }}" alt="" class="h-10 w-10 rounded border border-[var(--color-border)] object-cover">
+                                            <img src="{{ upload_url($product->image_path) }}" alt="" class="h-10 w-10 rounded border border-[var(--color-border)] object-cover">
                                         @endif
                                         <div>
                                             <p class="font-semibold">{{ $product->name }}</p>

@@ -6,6 +6,8 @@ return [
     'products' => 'Produk',
     'users' => 'Pengguna',
     'settings' => 'Pengaturan Toko',
+    'backups' => 'Backup Database',
+    'system' => 'Status Sistem',
     'add' => 'Tambah',
     'edit' => 'Ubah',
     'delete' => 'Hapus',

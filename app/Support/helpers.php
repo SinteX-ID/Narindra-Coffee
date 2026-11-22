@@ -24,3 +24,18 @@ if (! function_exists('setting')) {
         return app(SettingService::class)->get($key, $default);
     }
 }
+
+if (! function_exists('upload_url')) {
+    function upload_url(?string $path): string
+    {
+        if (! $path) {
+            return '';
+        }
+
+        if (file_exists(public_path('storage'))) {
+            return asset('storage/'.$path);
+        }
+
+        return route('uploads.show', ['path' => ltrim($path, '/')]);
+    }
+}

@@ -53,7 +53,7 @@
 
             <div class="text-center">
                 @if ($logoPath)
-                    <img src="{{ asset('storage/'.$logoPath) }}" alt="Logo {{ $storeName }}" class="mx-auto mb-2 h-12 w-12 object-contain">
+                    <img src="{{ upload_url($logoPath) }}" alt="Logo {{ $storeName }}" class="mx-auto mb-2 h-12 w-12 object-contain">
                 @endif
                 <p class="text-base font-bold uppercase">{{ $storeName }}</p>
                 @if ($address)

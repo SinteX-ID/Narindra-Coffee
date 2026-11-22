@@ -5,6 +5,16 @@
 
     RewriteEngine On
 
+    # Paksa HTTPS di hostingproduksi; localhost tetap HTTP untuk Docker.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    RewriteCond %{HTTP_HOST} !^\[::1\] [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Tolak file sensitif bila salah ditempatkan di document root.
+    RewriteRule \.(sql|gz|zip|log|ini)$ - [F,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

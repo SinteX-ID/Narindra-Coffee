@@ -3,6 +3,7 @@ FROM php:8.3-fpm-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends \
         git \
         unzip \
+        zip \
         libzip-dev \
         libsqlite3-dev \
         libonig-dev \

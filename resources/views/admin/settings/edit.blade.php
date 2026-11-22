@@ -30,7 +30,7 @@
             <div>
                 <x-input label="{{ __('admin.logo') }} (JPG/PNG/WebP, maks. 2 MB)" name="logo" type="file" accept="image/jpeg,image/png,image/webp" />
                 @if ($settings['logo_path'])
-                    <img src="{{ asset('storage/'.$settings['logo_path']) }}" alt="Logo toko" class="mt-2 h-16 w-16 rounded border border-[var(--color-border)] object-cover">
+                    <img src="{{ upload_url($settings['logo_path']) }}" alt="Logo toko" class="mt-2 h-16 w-16 rounded border border-[var(--color-border)] object-cover">
                 @endif
             </div>
 

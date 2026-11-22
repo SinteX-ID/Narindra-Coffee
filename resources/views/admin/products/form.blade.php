@@ -22,7 +22,7 @@
             <div>
                 <x-input label="{{ __('admin.image') }} (JPG/PNG/WebP, maks. 2 MB)" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
                 @if ($product->image_path)
-                    <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" class="mt-2 h-20 w-20 rounded border border-[var(--color-border)] object-cover">
+                    <img src="{{ upload_url($product->image_path) }}" alt="{{ $product->name }}" class="mt-2 h-20 w-20 rounded border border-[var(--color-border)] object-cover">
                 @endif
             </div>
 

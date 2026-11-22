@@ -1,14 +1,17 @@
 <?php
 
+use App\Http\Controllers\Admin\BackupController as AdminBackupController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\SystemController as AdminSystemController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Barista\BaristaController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\InstallerController;
 use App\Http\Controllers\Kasir\ClosingController as KasirClosingController;
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
@@ -19,13 +22,27 @@ use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
 use App\Http\Controllers\Kasir\StrukController as KasirStrukController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\Owner\ReportController as OwnerReportController;
+use App\Http\Controllers\UploadController;
+use App\Http\Middleware\EnsureInstallerAvailable;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/install', [InstallerController::class, 'show'])
+    ->middleware(EnsureInstallerAvailable::class)
+    ->name('install.show');
+
+Route::post('/install', [InstallerController::class, 'store'])
+    ->middleware(EnsureInstallerAvailable::class)
+    ->name('install.store');
 
 Route::get('/', function () {
     return redirect(auth()->check() ? auth()->user()->role->home() : route('login'));
 })->name('home');
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('pwa.manifest');
+
+Route::get('/uploads/{path}', [UploadController::class, 'show'])
+    ->where('path', '.*')
+    ->name('uploads.show');
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])
     ->middleware('guest')
@@ -103,6 +120,14 @@ Route::middleware('auth')->group(function () {
                 ->name('users.password');
             Route::get('settings', [AdminSettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [AdminSettingController::class, 'update'])->name('settings.update');
+
+            Route::get('backups', [AdminBackupController::class, 'index'])->name('backups.index');
+            Route::post('backups', [AdminBackupController::class, 'store'])->name('backups.store');
+            Route::get('backups/{backup}/download', [AdminBackupController::class, 'download'])
+                ->where('backup', 'backup-[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}-[a-z0-9]+\.sql\.gz')
+                ->name('backups.download');
+
+            Route::get('system', [AdminSystemController::class, 'index'])->name('system.index');
         });
 
     Route::get('/komponen', [DemoController::class, 'index'])

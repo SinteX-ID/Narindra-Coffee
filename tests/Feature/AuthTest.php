@@ -49,7 +49,7 @@ it('mengarahkan setiap role ke dashboard masing-masing', function () {
 it('menolak username atau password yang salah', function () {
     $response = $this->post('/login', [
         'username' => 'kasir1',
-        'password' => 'salah',
+        'password' => 'salah-salah',
     ]);
 
     $response->assertSessionHasErrors('username');
@@ -77,13 +77,13 @@ it('membatasi enam percobaan login gagal dalam satu menit', function () {
     for ($i = 0; $i < 5; $i++) {
         $this->post('/login', [
             'username' => 'kasir1',
-            'password' => 'salah',
+            'password' => 'salah-salah',
         ])->assertSessionHasErrors('username');
     }
 
     $response = $this->post('/login', [
         'username' => 'kasir1',
-        'password' => 'salah',
+        'password' => 'salah-salah',
     ]);
 
     $response->assertSessionHasErrors('username');

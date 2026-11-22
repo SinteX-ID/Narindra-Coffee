@@ -18,7 +18,7 @@ class SettingRequest extends FormRequest
             'store_name' => ['required', 'string', 'max:120'],
             'store_address' => ['nullable', 'string', 'max:255'],
             'store_phone' => ['nullable', 'string', 'max:30'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'receipt_footer' => ['nullable', 'string', 'max:500'],
             'paper_width' => ['required', 'in:58,80'],
             'auto_print_receipt' => ['nullable', 'boolean'],

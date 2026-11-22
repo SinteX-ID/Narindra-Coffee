@@ -17,12 +17,15 @@ use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\Kasir\RiwayatController as KasirRiwayatController;
 use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
 use App\Http\Controllers\Kasir\StrukController as KasirStrukController;
+use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\Owner\ReportController as OwnerReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return redirect(auth()->check() ? auth()->user()->role->home() : route('login'));
 })->name('home');
+
+Route::get('/manifest.webmanifest', ManifestController::class)->name('pwa.manifest');
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])
     ->middleware('guest')

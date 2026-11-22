@@ -28,7 +28,7 @@ class ProductRequest extends FormRequest
             ],
             'price' => ['required', 'integer', 'min:0', 'max:2147483647'],
             'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:2048'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:65535'],
         ];

@@ -15,7 +15,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'username' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:8', 'max:255'],
         ];
     }
 
@@ -24,6 +24,7 @@ class LoginRequest extends FormRequest
         return [
             'username.required' => 'Username wajib diisi.',
             'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
         ];
     }
 }

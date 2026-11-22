@@ -55,6 +55,7 @@ function hardeningOrder(Shift $shift, User $cashier, OrderStatus $status, ?Payme
 
 beforeEach(function () {
     Cache::flush();
+    Storage::fake('backups');
     Carbon::setTestNow('2026-11-22 10:30:00');
 
     Setting::query()->updateOrCreate(['key' => 'store_name'], ['value' => 'Kedai Uji']);
@@ -153,6 +154,11 @@ it('mencoba setiap route dengan empat role dan tanpa login', function () {
 
         ['GET', 'admin.settings.edit', ['admin'], [], []],
         ['PUT', 'admin.settings.update', ['admin'], [], []],
+
+        ['GET', 'admin.backups.index', ['admin'], [], []],
+        ['POST', 'admin.backups.store', ['admin'], [], []],
+        ['GET', 'admin.backups.download', ['admin'], ['backup-2026-11-22_100000-abc123.sql.gz'], []],
+        ['GET', 'admin.system.index', ['admin'], [], []],
 
         ['GET', 'admin.users.index', ['admin'], [], []],
         ['POST', 'admin.users.store', ['admin'], [], []],

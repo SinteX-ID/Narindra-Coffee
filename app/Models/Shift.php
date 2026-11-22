@@ -34,7 +34,7 @@ class Shift extends Model
     protected function casts(): array
     {
         return [
-            'business_date' => 'date',
+            'business_date' => 'date:Y-m-d',
             'opened_at' => 'datetime',
             'closed_at' => 'datetime',
             'opening_cash' => 'integer',

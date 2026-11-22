@@ -7,7 +7,6 @@ use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Barista\BaristaController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Kasir\ClosingController as KasirClosingController;
 use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
@@ -16,6 +15,7 @@ use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
 use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
 use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
 use App\Http\Controllers\Kasir\StrukController as KasirStrukController;
+use App\Http\Controllers\Owner\ReportController as OwnerReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -62,9 +62,11 @@ Route::middleware('auth')->group(function () {
             ->name('orders.finish');
     });
 
-    Route::get('/owner', [DashboardController::class, 'index'])
-        ->middleware('role:owner')
-        ->name('owner.index');
+    Route::middleware('role:owner')->prefix('owner')->name('owner.')->group(function () {
+        Route::get('/', [OwnerReportController::class, 'index'])->name('index');
+        Route::get('/ekspor', [OwnerReportController::class, 'export'])->name('rekap.export');
+        Route::get('/orders/{order}', [OwnerReportController::class, 'order'])->name('orders.show');
+    });
 
     Route::get('/admin', [AdminDashboardController::class, 'index'])
         ->middleware('role:admin')

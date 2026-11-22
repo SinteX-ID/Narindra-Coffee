@@ -48,6 +48,16 @@
                         <a href="{{ $homeUrl }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
                             Dashboard
                         </a>
+                        @if (in_array($user->role, [\App\Enums\Role::Kasir, \App\Enums\Role::Owner, \App\Enums\Role::Admin], true))
+                            <a href="{{ route('kasir.riwayat.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
+                                Riwayat
+                            </a>
+                        @endif
+                        @if (in_array($user->role, [\App\Enums\Role::Owner, \App\Enums\Role::Admin], true))
+                            <a href="{{ route('audit.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
+                                Audit
+                            </a>
+                        @endif
                         @if ($user->role === \App\Enums\Role::Admin)
                             <a href="{{ route('admin.categories.index') }}" class="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold hover:bg-[var(--color-bg)]">
                                 Kategori
@@ -108,15 +118,26 @@
                         <span aria-hidden="true" class="text-lg">▦</span>
                         <span>Pesan</span>
                     </a>
-                    <a href="{{ route('components.demo') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
-                        <span aria-hidden="true" class="text-lg">◫</span>
-                        <span>Komponen</span>
+                    <a href="{{ route('kasir.riwayat.index') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+                        <span aria-hidden="true" class="text-lg">≡</span>
+                        <span>Riwayat</span>
                     </a>
                 @else
-                    <a href="{{ route('components.demo') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
-                        <span aria-hidden="true" class="text-lg">◫</span>
-                        <span>Komponen</span>
-                    </a>
+                    @if (in_array($user->role, [\App\Enums\Role::Owner, \App\Enums\Role::Admin], true))
+                        <a href="{{ route('kasir.riwayat.index') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+                            <span aria-hidden="true" class="text-lg">≡</span>
+                            <span>Riwayat</span>
+                        </a>
+                        <a href="{{ route('audit.index') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+                            <span aria-hidden="true" class="text-lg">※</span>
+                            <span>Audit</span>
+                        </a>
+                    @else
+                        <a href="{{ route('components.demo') }}" class="flex min-h-14 min-w-20 flex-col items-center justify-center gap-0.5 text-xs font-semibold">
+                            <span aria-hidden="true" class="text-lg">◫</span>
+                            <span>Komponen</span>
+                        </a>
+                    @endif
                 @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

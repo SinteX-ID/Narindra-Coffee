@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Enums\AuditAction;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
+use App\Enums\ShiftStatus;
 use App\Exceptions\OrderRejectedException;
 use App\Models\Order;
 use App\Models\Product;
@@ -132,6 +134,10 @@ class OrderService
 
             $this->assertOwnedBy($order, $shift, $cashier);
 
+            if ($shift->status === ShiftStatus::Closed) {
+                throw new OrderRejectedException('Order pada shift yang sudah ditutup tidak bisa dibatalkan.');
+            }
+
             if ($order->status !== OrderStatus::MenungguBayar) {
                 throw new OrderRejectedException('Hanya order menunggu bayar yang bisa dibatalkan.');
             }
@@ -146,7 +152,7 @@ class OrderService
             ]);
 
             $this->audit->log(
-                action: 'order_cancelled',
+                action: AuditAction::OrderCancelled->value,
                 user: $cashier,
                 entityType: 'order',
                 entityId: $order->id,

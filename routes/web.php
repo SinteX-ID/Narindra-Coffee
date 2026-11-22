@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Barista\BaristaController;
 use App\Http\Controllers\DemoController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Kasir\DashboardController as KasirDashboardController;
 use App\Http\Controllers\Kasir\MenuController as KasirMenuController;
 use App\Http\Controllers\Kasir\OrderController as KasirOrderController;
 use App\Http\Controllers\Kasir\PaymentController as KasirPaymentController;
+use App\Http\Controllers\Kasir\RiwayatController as KasirRiwayatController;
 use App\Http\Controllers\Kasir\ShiftController as KasirShiftController;
 use App\Http\Controllers\Kasir\StrukController as KasirStrukController;
 use App\Http\Controllers\Owner\ReportController as OwnerReportController;
@@ -48,6 +50,19 @@ Route::middleware('auth')->group(function () {
         Route::post('/closing/{shift}', [KasirClosingController::class, 'store'])->name('closing.store');
         Route::get('/closing/{shift}', [KasirClosingController::class, 'summary'])->name('closing.summary');
     });
+
+    Route::middleware('role:kasir,owner,admin')->prefix('kasir')->name('kasir.')->group(function () {
+        Route::get('/riwayat', [KasirRiwayatController::class, 'index'])->name('riwayat.index');
+        Route::get('/riwayat/{order}', [KasirRiwayatController::class, 'show'])->name('riwayat.show');
+        Route::get('/riwayat/{order}/struk', [KasirStrukController::class, 'reprint'])->name('riwayat.reprint');
+        Route::post('/riwayat/{order}/cancel', [KasirRiwayatController::class, 'cancel'])
+            ->middleware('role:owner,admin')
+            ->name('riwayat.cancel');
+    });
+
+    Route::get('/audit', [AuditLogController::class, 'index'])
+        ->middleware('role:owner,admin')
+        ->name('audit.index');
 
     Route::middleware('role:barista,owner,admin')->prefix('barista')->name('barista.')->group(function () {
         Route::get('/', [BaristaController::class, 'index'])->name('index');

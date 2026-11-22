@@ -59,8 +59,19 @@ Salin `.env.example` menjadi `.env` bila belum ada, lalu sesuaikan. Nilai defaul
 
 ## Status
 
-Phase 0 — setup proyek dan Docker. Fitur bisnis (shift, pesanan, pembayaran, barista, closing, rekap, admin) belum dibuat.
+Phase 11 — backup dan deployment ke shared hosting. Fitur bisnis Phase 0–10 sudah tersedia.
 
-## Catatan deployment
+## Deployment dan pemasangan
+
+- [docs/DEPLOY.md](docs/DEPLOY.md) — pasang aplikasi di shared hosting dengan SSH atau tanpa SSH.
+- [docs/RESTORE.md](docs/RESTORE.md) — restore database dari file `.sql.gz`, termasuk uji di Docker.
+- [docs/UPDATE.md](docs/UPDATE.md) — update dan rollback rilis.
+- [docs/PHASE-11.md](docs/PHASE-11.md) — laporan phase ini.
+
+Buat arsip rilis dengan:
+
+```bash
+bash scripts/build-release.sh v1.0.0
+```
 
 Aset frontend di-build di lokal (`npm run build`) dan hasilnya ikut dikirim ke hosting. Server produksi tidak menjalankan Node.

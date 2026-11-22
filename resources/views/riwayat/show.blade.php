@@ -144,6 +144,9 @@
                         href="{{ route('kasir.riwayat.reprint', $order) }}"
                         target="_blank"
                         rel="noopener"
+                        @click.prevent="if (!online) return"
+                        :aria-disabled="!online"
+                        data-critical
                         class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] px-5 text-sm font-semibold"
                     >
                         Cetak Ulang (SALINAN)
@@ -154,8 +157,13 @@
                     <form method="POST" action="{{ route('kasir.orders.cancel', $order) }}" onsubmit="return confirm('Batalkan order ini?')">
                         @csrf
                         @method('PATCH')
-                        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[var(--color-border)] px-5 text-sm font-semibold">
-                            [XX] Batalkan Order Menunggu Bayar
+                        <button
+                            type="submit"
+                            :disabled="!online"
+                            data-critical
+                            class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[var(--color-border)] px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                            <span x-text="!online ? 'Tidak terhubung' : '[XX] Batalkan Order Menunggu Bayar'"></span>
                         </button>
                     </form>
                 @endif
@@ -165,13 +173,21 @@
                 <div x-data="{ open: false }" class="mt-5">
                     <button
                         type="button"
-                        @click="open = true"
-                        class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[var(--color-border)] px-5 text-sm font-semibold"
+                        @click="if (online) open = true"
+                        :disabled="!online"
+                        data-critical
+                        class="inline-flex min-h-11 items-center justify-center rounded-lg border-2 border-[var(--color-border)] px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        [XX] Batalkan Order Lunas
+                        <span x-text="!online ? 'Tidak terhubung' : '[XX] Batalkan Order Lunas'"></span>
                     </button>
 
-                    <div x-show="open" x-cloak class="mt-4 rounded-lg border-2 border-[var(--color-border)] p-4">
+                    <div
+                        x-show="open"
+                        x-cloak
+                        role="region"
+                        aria-label="Konfirmasi pembatalan order lunas"
+                        class="mt-4 rounded-lg border-2 border-[var(--color-border)] p-4"
+                    >
                         <p class="font-bold">Konfirmasi pembatalan</p>
                         <p class="mt-1 text-sm text-[var(--color-muted)]">
                             Order lunas yang dibatalkan tidak dihitung lagi di rekap dan kas seharusnya.
@@ -179,9 +195,10 @@
 
                         <form method="POST" action="{{ route('kasir.riwayat.cancel', $order) }}" class="mt-4 space-y-3">
                             @csrf
-                            <label class="block text-sm font-semibold">
+                            <label for="cancel-reason" class="block text-sm font-semibold">
                                 Alasan wajib
                                 <textarea
+                                    id="cancel-reason"
                                     name="reason"
                                     rows="3"
                                     minlength="5"
@@ -205,8 +222,13 @@
                             @enderror
 
                             <div class="flex flex-wrap gap-3">
-                                <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-5 text-sm font-semibold text-[var(--color-inverse-text)]">
-                                    Ya, Batalkan
+                                <button
+                                    type="submit"
+                                    :disabled="!online"
+                                    data-critical
+                                    class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-5 text-sm font-semibold text-[var(--color-inverse-text)] disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <span x-text="!online ? 'Tidak terhubung' : 'Ya, Batalkan'"></span>
                                 </button>
                                 <button type="button" @click="open = false" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] px-5 text-sm font-semibold">
                                     Batal

@@ -1,4 +1,7 @@
-@php($mobile = $mobile ?? false)
+@php
+    $mobile = $mobile ?? false;
+    $idPrefix = $mobile ? 'cart-mobile-' : 'cart-desktop-';
+@endphp
 
 <div class="space-y-4 {{ $mobile ? '' : 'lg:sticky lg:top-20' }}">
     <div class="flex items-center justify-between gap-3">
@@ -40,6 +43,7 @@
                     class="mt-3 min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
                     placeholder="Catatan item, mis. less sugar"
                     maxlength="200"
+                    aria-label="Catatan item"
                     x-model="item.note"
                     @change="persist()"
                 >
@@ -48,22 +52,23 @@
     </div>
 
     <div class="space-y-3 border-t border-[var(--color-border)] pt-4">
-        <p class="text-sm font-semibold">Tipe pesanan</p>
-        <div class="grid grid-cols-2 gap-2">
-            <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold">
-                <input type="radio" value="dine_in" x-model="orderType" class="mr-2 h-4 w-4">
+        <p id="{{ $idPrefix }}order-type-label" class="text-sm font-semibold">Tipe pesanan</p>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="{{ $idPrefix }}order-type-label">
+            <label for="{{ $idPrefix }}dine-in" class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold">
+                <input id="{{ $idPrefix }}dine-in" name="{{ $idPrefix }}order_type" type="radio" value="dine_in" x-model="orderType" class="mr-2 h-4 w-4">
                 Dine-in
             </label>
-            <label class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold">
-                <input type="radio" value="takeaway" x-model="orderType" class="mr-2 h-4 w-4">
+            <label for="{{ $idPrefix }}takeaway" class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] px-3 text-sm font-semibold">
+                <input id="{{ $idPrefix }}takeaway" name="{{ $idPrefix }}order_type" type="radio" value="takeaway" x-model="orderType" class="mr-2 h-4 w-4">
                 Takeaway
             </label>
         </div>
 
         <template x-if="orderType === 'dine_in'">
             <div>
-                <label class="block text-sm font-semibold">Nomor / nama meja</label>
+                <label for="{{ $idPrefix }}table_label" class="block text-sm font-semibold">Nomor / nama meja</label>
                 <input
+                    id="{{ $idPrefix }}table_label"
                     type="text"
                     class="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
                     placeholder="mis. Meja 3"
@@ -75,8 +80,9 @@
 
         <template x-if="orderType === 'takeaway'">
             <div>
-                <label class="block text-sm font-semibold">Nama pelanggan (opsional)</label>
+                <label for="{{ $idPrefix }}customer_name" class="block text-sm font-semibold">Nama pelanggan (opsional)</label>
                 <input
+                    id="{{ $idPrefix }}customer_name"
                     type="text"
                     class="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm"
                     placeholder="mis. Bu Sari"
@@ -87,8 +93,9 @@
         </template>
 
         <div>
-            <label class="block text-sm font-semibold">Catatan order</label>
+            <label for="{{ $idPrefix }}note" class="block text-sm font-semibold">Catatan order</label>
             <textarea
+                id="{{ $idPrefix }}note"
                 rows="2"
                 maxlength="500"
                 class="mt-1.5 min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm"
@@ -109,14 +116,15 @@
         </div>
     </div>
 
-    <p x-show="notice" x-text="notice" class="text-sm font-semibold"></p>
-    <p x-show="errorMessage" x-text="errorMessage" class="text-sm font-semibold"></p>
+    <p x-show="notice" x-text="notice" role="status" aria-live="polite" class="text-sm font-semibold"></p>
+    <p x-show="errorMessage" x-text="errorMessage" role="alert" class="text-sm font-semibold"></p>
 
     <button
         type="submit"
-        :disabled="busy || cart.length === 0"
+        :disabled="!online || busy || cart.length === 0"
+        data-critical
         class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-inverse)] px-5 text-sm font-semibold text-[var(--color-inverse-text)] disabled:cursor-not-allowed disabled:opacity-50"
     >
-        <span x-text="busy ? 'Memproses...' : 'Lanjut ke Pembayaran'"></span>
+        <span x-text="!online ? 'Tidak terhubung' : (busy ? 'Memproses...' : 'Lanjut ke Pembayaran')"></span>
     </button>
 </div>

@@ -176,4 +176,10 @@
             });
         </script>
     @endif
+
+    @if ($cartStorageKey)
+        <script>
+            localStorage.removeItem({!! \Illuminate\Support\Js::from($cartStorageKey) !!});
+        </script>
+    @endif
 </x-layouts.receipt>

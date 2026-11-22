@@ -34,7 +34,7 @@
             </div>
 
             <div class="mt-6">
-                <x-button type="submit" class="w-full">Buka shift</x-button>
+                <x-button type="submit" x-bind:disabled="!online" data-critical class="w-full">Buka shift</x-button>
             </div>
         </form>
     </x-card>

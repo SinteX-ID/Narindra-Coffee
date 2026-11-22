@@ -31,9 +31,7 @@
         @endif
 
         @if (session('error'))
-            <x-card>
-                <p class="text-sm font-semibold">{{ session('error') }}</p>
-            </x-card>
+            <x-state.error :message="session('error')" />
         @endif
 
         <x-card>
@@ -89,6 +87,7 @@
                         <button
                             type="button"
                             @click="setMethod('{{ $value }}')"
+                            :aria-pressed="method === '{{ $value }}'"
                             class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border border-[var(--color-border)] px-2 text-xs font-semibold"
                             :class="method === '{{ $value }}' ? 'bg-[var(--color-inverse)] text-[var(--color-inverse-text)]' : ''"
                         >
@@ -101,8 +100,9 @@
                 <template x-if="method === 'tunai'">
                     <div class="mt-5 space-y-4">
                         <div>
-                            <label class="block text-sm font-semibold">Uang diterima</label>
+                            <label for="amount_tendered_display" class="block text-sm font-semibold">Uang diterima</label>
                             <input
+                                id="amount_tendered_display"
                                 type="text"
                                 inputmode="numeric"
                                 class="mt-1.5 min-h-12 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-lg font-bold"
@@ -130,7 +130,7 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-3 gap-2" aria-label="Keypad numerik">
+                        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Keypad numerik">
                             @foreach (['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'] as $key)
                                 <button
                                     type="button"
@@ -167,16 +167,13 @@
 
                 <button
                     type="submit"
-                    :disabled="!canSubmit"
+                    :disabled="!online || !canSubmit"
+                    data-critical
                     class="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-inverse)] px-5 text-sm font-semibold text-[var(--color-inverse-text)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    <span x-text="busy ? 'Memproses...' : (method === 'tunai' ? 'Bayar Sekarang' : 'Tandai Lunas')"></span>
+                    <span x-text="!online ? 'Tidak terhubung' : (busy ? 'Memproses...' : (method === 'tunai' ? 'Bayar Sekarang' : 'Tandai Lunas'))"></span>
                 </button>
             </x-card>
         </form>
     </div>
-
-    <script>
-        localStorage.removeItem({!! \Illuminate\Support\Js::from($storageKey) !!});
-    </script>
 </x-layouts.app>

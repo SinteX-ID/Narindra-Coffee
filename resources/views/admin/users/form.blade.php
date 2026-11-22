@@ -30,7 +30,7 @@
             </label>
 
             <div class="flex flex-col gap-2 md:col-span-2 sm:flex-row">
-                <x-button type="submit">{{ __('admin.save') }}</x-button>
+                <x-button type="submit" x-bind:disabled="!online" data-critical>{{ __('admin.save') }}</x-button>
                 <a href="{{ route('admin.users.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] px-5 text-sm font-semibold">
                     {{ __('admin.cancel') }}
                 </a>

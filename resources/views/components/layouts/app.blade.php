@@ -5,13 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#111111">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="manifest" href="{{ route('pwa.manifest') }}">
+    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>{{ $title ?? config('app.name') }}</title>
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
     @stack('head')
 </head>
-<body class="min-h-screen antialiased">
+<body
+    class="min-h-screen antialiased"
+    x-data="{ online: navigator.onLine }"
+    @online.window="online = true"
+    @offline.window="online = false"
+    x-init="$watch('online', (value) => document.documentElement.classList.toggle('offline', !value)); document.documentElement.classList.toggle('offline', !online)"
+>
+    <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:min-h-11 focus:rounded-lg focus:border focus:border-[var(--color-border)] focus:bg-[var(--color-surface)] focus:px-4 focus:py-2 focus:font-semibold"
+    >
+        Lewati ke konten
+    </a>
+
     @php
         $user = auth()->user();
         $storeName = setting('store_name', config('app.name'));
@@ -20,6 +39,16 @@
     @endphp
 
     <div class="min-h-screen pb-20 md:pb-0">
+        <div
+            x-cloak
+            x-show="!online"
+            role="alert"
+            aria-live="assertive"
+            class="border-b-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-center text-sm font-bold"
+        >
+            [!] Tidak terhubung. Tombol bayar, batalkan, dan tutup shift dinonaktifkan. Draft pesanan tetap tersimpan di perangkat.
+        </div>
+
         <header class="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
             <div class="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-3">
                 <a href="{{ $homeUrl }}" class="flex min-w-0 items-center gap-3">
@@ -93,7 +122,7 @@
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-5xl px-4 py-6">
+        <main id="main-content" tabindex="-1" class="mx-auto w-full max-w-5xl px-4 py-6">
             <x-toast />
             {{ $slot }}
         </main>

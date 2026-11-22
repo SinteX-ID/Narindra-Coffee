@@ -57,7 +57,6 @@ class PaymentController extends Controller
         return view('kasir.payment-placeholder', [
             'order' => $order->load('items'),
             'denominations' => $denominations,
-            'storageKey' => 'kasir-cart:'.$cashier->id,
         ]);
     }
 

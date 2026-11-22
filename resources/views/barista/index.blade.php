@@ -52,6 +52,14 @@
             x-text="conflictMessage"
         ></div>
 
+        <template x-if="booting">
+            <x-state.skeleton label="Memuat daftar pesanan" :rows="3" />
+        </template>
+
+        <template x-if="offline && activeOrders.length === 0">
+            <x-state.error message="Tidak terhubung ke server. Data terakhir tetap ditampilkan." />
+        </template>
+
         <template x-if="cancelledOrders.length > 0">
             <x-card>
                 <h2 class="text-lg font-bold">[XX] Order dibatalkan</h2>
@@ -105,7 +113,10 @@
                 <button
                     type="button"
                     role="tab"
+                    id="tab-{{ $tab }}"
+                    aria-controls="order-panels"
                     :aria-selected="activeTab === '{{ $tab }}'"
+                    :tabindex="activeTab === '{{ $tab }}' ? 0 : -1"
                     @click="switchTab('{{ $tab }}')"
                     :class="activeTab === '{{ $tab }}' ? 'bg-[var(--color-inverse)] text-[var(--color-inverse-text)]' : ''"
                     class="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-xs font-bold sm:text-sm"
@@ -119,7 +130,15 @@
             @endforeach
         </div>
 
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div
+            x-cloak
+            x-show="!booting"
+            role="tabpanel"
+            id="order-panels"
+            :aria-labelledby="'tab-' + activeTab"
+            tabindex="0"
+            class="grid gap-4 md:grid-cols-2 lg:grid-cols-3"
+        >
             <template x-for="order in activeOrders" :key="order.id">
                 <article class="flex flex-col rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
                     <div class="flex items-start justify-between gap-3">
@@ -178,10 +197,11 @@
                             <button
                                 type="button"
                                 @click="transition(order, 'start')"
-                                :disabled="busyId === order.id"
+                                :disabled="!online || busyId === order.id"
+                                data-critical
                                 class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-inverse)] px-5 text-sm font-bold text-[var(--color-inverse-text)] disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <span x-text="busyId === order.id ? 'Memproses...' : 'Proses Pesanan'"></span>
+                                <span x-text="!online ? 'Tidak terhubung' : (busyId === order.id ? 'Memproses...' : 'Proses Pesanan')"></span>
                             </button>
                         </template>
 
@@ -189,10 +209,11 @@
                             <button
                                 type="button"
                                 @click="transition(order, 'finish')"
-                                :disabled="busyId === order.id"
+                                :disabled="!online || busyId === order.id"
+                                data-critical
                                 class="inline-flex min-h-12 w-full items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-inverse)] px-5 text-sm font-bold text-[var(--color-inverse-text)] disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                <span x-text="busyId === order.id ? 'Memproses...' : 'Selesai'"></span>
+                                <span x-text="!online ? 'Tidak terhubung' : (busyId === order.id ? 'Memproses...' : 'Selesai')"></span>
                             </button>
                         </template>
 

@@ -33,25 +33,24 @@
         </x-card>
 
         @if ($errors->any())
-            <x-card>
-                <p class="text-sm font-semibold">Periksa kembali hitungan kas:</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+            <x-state.error message="Periksa kembali hitungan kas:">
+                <ul class="list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </x-card>
+            </x-state.error>
         @endif
 
         <x-card>
-            <ol class="grid grid-cols-3 gap-2 text-center text-xs font-semibold sm:text-sm">
-                <li class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 1 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
+            <ol aria-label="Langkah tutup shift" class="grid grid-cols-3 gap-2 text-center text-xs font-semibold sm:text-sm">
+                <li :aria-current="step === 1 ? 'step' : null" class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 1 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
                     <span class="block">1. Cek Kas</span>
                 </li>
-                <li class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 2 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
+                <li :aria-current="step === 2 ? 'step' : null" class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 2 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
                     <span class="block">2. Hitung Uang</span>
                 </li>
-                <li class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 3 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
+                <li :aria-current="step === 3 ? 'step' : null" class="rounded-lg border border-[var(--color-border)] px-2 py-3" :class="step >= 3 ? 'bg-[var(--color-inverse)] text-white' : 'bg-[var(--color-surface)]'">
                     <span class="block">3. Selesai</span>
                 </li>
             </ol>
@@ -119,10 +118,11 @@
                     <button
                         type="button"
                         @click="next"
-                        :disabled="!canLeaveFirst"
+                        :disabled="!online || !canLeaveFirst"
+                        data-critical
                         class="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[var(--color-inverse)] px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                     >
-                        Lanjut Hitung Uang
+                        <span x-text="!online ? 'Tidak terhubung' : 'Lanjut Hitung Uang'"></span>
                     </button>
                 </div>
             </x-card>
@@ -172,12 +172,13 @@
                     </div>
                 </dl>
 
-                <label class="mt-4 block text-sm font-semibold">
+                <label for="variance_note" class="mt-4 block text-sm font-semibold">
                     Catatan selisih
                     <template x-if="variance !== 0">
-                        <span class="text-red-600"> (wajib)</span>
+                        <span class="font-bold"> (wajib)</span>
                     </template>
                     <textarea
+                        id="variance_note"
                         name="variance_note"
                         rows="3"
                         maxlength="500"
@@ -194,10 +195,11 @@
                     <button
                         type="button"
                         @click="next"
-                        :disabled="!canLeaveSecond"
+                        :disabled="!online || !canLeaveSecond"
+                        data-critical
                         class="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        Lanjut Konfirmasi
+                        <span x-text="!online ? 'Tidak terhubung' : 'Lanjut Konfirmasi'"></span>
                     </button>
                 </div>
             </x-card>
@@ -234,9 +236,11 @@
                     <button
                         type="button"
                         @click="submit"
-                        class="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-6 text-sm font-semibold text-white"
+                        :disabled="!online"
+                        data-critical
+                        class="inline-flex min-h-12 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        Tutup Shift
+                        <span x-text="!online ? 'Tidak terhubung' : 'Tutup Shift'"></span>
                     </button>
                 </div>
             </x-card>
@@ -247,9 +251,15 @@
                 @click.self="openConfirm = false"
                 class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
             >
-                <div role="dialog" aria-modal="true" aria-label="Konfirmasi tutup shift" class="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-                    <h2 class="text-lg font-bold">Tutup shift sekarang?</h2>
-                    <p class="mt-2 text-sm text-[var(--color-muted)]">
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="closing-confirm-title"
+                    aria-describedby="closing-confirm-description"
+                    class="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
+                >
+                    <h2 id="closing-confirm-title" class="text-lg font-bold">Tutup shift sekarang?</h2>
+                    <p id="closing-confirm-description" class="mt-2 text-sm text-[var(--color-muted)]">
                         Setelah ditutup, kasir tidak bisa membuat transaksi baru sampai shift berikutnya dibuka.
                     </p>
                     <div class="mt-6 grid gap-2 sm:grid-cols-2">
@@ -259,10 +269,11 @@
                         <button
                             type="button"
                             @click="confirmClose"
-                            :disabled="busy"
+                            :disabled="!online || busy"
+                            data-critical
                             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--color-inverse)] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            <span x-text="busy ? 'Memproses...' : 'Ya, Tutup Shift'"></span>
+                            <span x-text="!online ? 'Tidak terhubung' : (busy ? 'Memproses...' : 'Ya, Tutup Shift')"></span>
                         </button>
                     </div>
                 </div>

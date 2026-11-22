@@ -25,14 +25,13 @@
         </x-card>
 
         @if ($errors->any())
-            <x-card>
-                <p class="text-sm font-semibold">Periksa kembali pesanan:</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5 text-sm">
+            <x-state.error message="Periksa kembali pesanan:">
+                <ul class="list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
-            </x-card>
+            </x-state.error>
         @endif
 
         <form method="POST" action="{{ route('kasir.orders.store') }}" @submit="submitOrder()">
@@ -70,7 +69,15 @@
                         </div>
                     </x-card>
 
-                    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    <template x-if="loading">
+                        <x-state.skeleton label="Memuat menu" :rows="4" />
+                    </template>
+
+                    <div
+                        x-cloak
+                        x-show="!loading"
+                        class="grid grid-cols-2 gap-3 sm:grid-cols-3"
+                    >
                         <template x-for="product in filteredProducts" :key="product.id">
                             <div class="overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]" :class="product.soldOut ? 'opacity-60' : ''">
                                 <button

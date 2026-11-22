@@ -6,10 +6,14 @@
     'label' => 'Ya, lanjutkan',
 ])
 
-<div x-data="{ open: false }">
+@php($modalId = 'confirm-'.\Illuminate\Support\Str::random(8))
+
+<div x-data="{ open: false }" @keydown.escape.window="if (open) open = false">
     <button
         type="button"
-        @click="open = true"
+        @click="open = true; $nextTick(() => $refs.batal?.focus())"
+        :aria-expanded="open"
+        aria-haspopup="dialog"
         class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-5 text-sm font-semibold"
     >
         {{ $trigger }}
@@ -25,15 +29,17 @@
         <div
             role="dialog"
             aria-modal="true"
-            aria-label="{{ $title }}"
+            aria-labelledby="{{ $modalId }}-title"
+            aria-describedby="{{ $modalId }}-description"
             class="w-full max-w-sm rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
         >
-            <h2 class="text-lg font-bold">{{ $title }}</h2>
-            <div class="mt-2 text-sm text-[var(--color-muted)]">{{ $slot }}</div>
+            <h2 id="{{ $modalId }}-title" class="text-lg font-bold">{{ $title }}</h2>
+            <div id="{{ $modalId }}-description" class="mt-2 text-sm text-[var(--color-muted)]">{{ $slot }}</div>
 
             <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-end">
                 <button
                     type="button"
+                    x-ref="batal"
                     @click="open = false"
                     class="inline-flex min-h-11 items-center justify-center rounded-lg border border-[var(--color-border)] px-5 text-sm font-semibold"
                 >
@@ -45,6 +51,7 @@
                     @method($method)
                     <button
                         type="submit"
+                        data-critical
                         class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-5 text-sm font-semibold sm:w-auto"
                     >
                         {{ $label }}

@@ -67,9 +67,13 @@ window.kasirApp = function (data) {
         cartOpen: false,
         notice: '',
         errorMessage: '',
+        loading: true,
 
         init() {
             this.syncCartWithMenu();
+            this.$nextTick(() => {
+                this.loading = false;
+            });
             setInterval(() => this.refreshCatalog(), 30000);
         },
 
@@ -246,6 +250,10 @@ window.kasirApp = function (data) {
         },
 
         submitOrder() {
+            if (! navigator.onLine || this.busy || this.cart.length === 0) {
+                return;
+            }
+
             this.busy = true;
             this.errorMessage = '';
         },
@@ -304,6 +312,10 @@ window.paymentApp = function (data) {
         },
 
         submit() {
+            if (! navigator.onLine || ! this.canSubmit) {
+                return;
+            }
+
             this.busy = true;
         },
     };
@@ -343,6 +355,7 @@ window.baristaApp = function (data) {
         soundNotice: '',
         offline: false,
         polling: false,
+        booting: true,
         busyId: null,
         conflictMessage: '',
         pollTimer: null,
@@ -355,6 +368,9 @@ window.baristaApp = function (data) {
             }, 1000);
 
             this.startPolling();
+            this.$nextTick(() => {
+                this.booting = false;
+            });
             document.addEventListener('visibilitychange', () => this.onVisibilityChange());
         },
 
@@ -553,7 +569,7 @@ window.baristaApp = function (data) {
         },
 
         async transition(order, action) {
-            if (!this.canManage || this.busyId) {
+            if (! navigator.onLine || !this.canManage || this.busyId) {
                 return;
             }
 
@@ -674,7 +690,7 @@ window.closingApp = function (data) {
         },
 
         submit() {
-            if (!this.canLeaveSecond) {
+            if (! navigator.onLine || !this.canLeaveSecond) {
                 return;
             }
 
@@ -682,7 +698,7 @@ window.closingApp = function (data) {
         },
 
         confirmClose() {
-            if (this.busy) {
+            if (! navigator.onLine || this.busy) {
                 return;
             }
 

@@ -50,7 +50,12 @@ class StrukController extends Controller
             $this->logReprint($order, $cashier);
         }
 
-        return $this->render($order, $isCopy, ! $isCopy && setting('auto_print_receipt', '0') === '1');
+        return $this->render(
+            $order,
+            $isCopy,
+            ! $isCopy && setting('auto_print_receipt', '0') === '1',
+            ! $isCopy ? 'kasir-cart:'.$cashier->id : null,
+        );
     }
 
     public function reprint(Order $order): View|RedirectResponse
@@ -102,13 +107,14 @@ class StrukController extends Controller
         );
     }
 
-    private function render(Order $order, bool $isCopy, bool $autoPrint): View
+    private function render(Order $order, bool $isCopy, bool $autoPrint, ?string $cartStorageKey = null): View
     {
         return view('kasir.struk', [
             'order' => $order->load(['items', 'payment', 'createdBy']),
             'isCopy' => $isCopy,
             'paperWidth' => setting('paper_width', '58') === '80' ? 80 : 58,
             'autoPrint' => $autoPrint,
+            'cartStorageKey' => $cartStorageKey,
         ]);
     }
 }

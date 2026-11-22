@@ -17,6 +17,7 @@
     <select
         id="{{ $name }}"
         name="{{ $name }}"
+        @error($name) aria-invalid="true" aria-describedby="error-{{ $name }}" @enderror
         {{ $attributes->merge([
             'class' => 'min-h-11 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-base outline-none focus:ring-2 focus:ring-[var(--color-border)]',
         ]) }}
@@ -29,6 +30,6 @@
     </select>
 
     @error($name)
-        <p class="text-sm font-medium">{{ $message }}</p>
+        <p id="error-{{ $name }}" class="text-sm font-medium" role="alert">{{ $message }}</p>
     @enderror
 </div>

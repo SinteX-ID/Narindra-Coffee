@@ -11,6 +11,7 @@
         x-show="show"
         x-cloak
         role="status"
+        aria-live="polite"
         class="fixed inset-x-4 bottom-24 z-40 mx-auto flex max-w-sm items-start justify-between gap-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-sm shadow-lg md:bottom-6"
     >
         <span>{{ $message }}</span>

@@ -59,14 +59,15 @@ Salin `.env.example` menjadi `.env` bila belum ada, lalu sesuaikan. Nilai defaul
 
 ## Status
 
-Phase 11 — backup dan deployment ke shared hosting. Fitur bisnis Phase 0–10 sudah tersedia.
+**v1.0.0** — rilis pertama siap untuk UAT dan pemasangan klien. Semua fase 0–12 selesai. Detail kecocokan user story, asumsi, dan rekomendasi Fase 2 ada di [docs/PHASE-12.md](docs/PHASE-12.md). Perubahan lengkap ada di [CHANGELOG.md](CHANGELOG.md).
 
 ## Deployment dan pemasangan
 
 - [docs/DEPLOY.md](docs/DEPLOY.md) — pasang aplikasi di shared hosting dengan SSH atau tanpa SSH.
 - [docs/RESTORE.md](docs/RESTORE.md) — restore database dari file `.sql.gz`, termasuk uji di Docker.
 - [docs/UPDATE.md](docs/UPDATE.md) — update dan rollback rilis.
-- [docs/PHASE-11.md](docs/PHASE-11.md) — laporan phase ini.
+- [docs/PANDUAN-ONBOARDING-KLIEN.md](docs/PANDUAN-ONBOARDING-KLIEN.md) — checklist pemasangan untuk klien baru.
+- [docs/PHASE-10.md](docs/PHASE-10.md), [docs/PHASE-11.md](docs/PHASE-11.md), [docs/PHASE-12.md](docs/PHASE-12.md) — laporan fase terakhir.
 
 Buat arsip rilis dengan:
 
@@ -75,3 +76,22 @@ bash scripts/build-release.sh v1.0.0
 ```
 
 Aset frontend di-build di lokal (`npm run build`) dan hasilnya ikut dikirim ke hosting. Server produksi tidak menjalankan Node.
+
+## Data demo (lokal/UAT saja)
+
+Untuk latihan dan verifikasi rekap dengan transaksi dua hari:
+
+```bash
+docker compose exec -T app php artisan db:seed --class=DemoSeeder
+```
+
+Seeder ini menghapus dan membuat ulang hanya data berlabel demo. **Jangan dijalankan di produksi.**
+
+## QA, UAT, dan panduan pengguna
+
+- [docs/QA-CHECKLIST.md](docs/QA-CHECKLIST.md) — matriks HP Android/iOS, tablet, browser, cetak struk, polling tiga perangkat, koneksi putus, portrait/landscape, dan berita acara UAT owner.
+- [docs/PANDUAN-KASIR.md](docs/PANDUAN-KASIR.md) — shift, pesanan, pembayaran, struk, riwayat, closing.
+- [docs/PANDUAN-BARISTA.md](docs/PANDUAN-BARISTA.md) — antrean, status, timer, dan notifikasi.
+- [docs/PANDUAN-OWNER.md](docs/PANDUAN-OWNER.md) — rekap, ekspor, pembatalan, audit.
+- [docs/PANDUAN-ADMIN.md](docs/PANDUAN-ADMIN.md) — menu, pengguna, branding, backup, status sistem.
+- [docs/PANDUAN-INTERNET-MATI.md](docs/PANDUAN-INTERNET-MATI.md) — prosedur catat manual dan input ulang.

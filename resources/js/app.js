@@ -68,13 +68,46 @@ window.kasirApp = function (data) {
         notice: '',
         errorMessage: '',
         loading: true,
+        catalogTimer: null,
+        handleVisibility: null,
 
         init() {
             this.syncCartWithMenu();
             this.$nextTick(() => {
                 this.loading = false;
             });
-            setInterval(() => this.refreshCatalog(), 30000);
+
+            this.handleVisibility = () => this.onCatalogVisibilityChange();
+            document.addEventListener('visibilitychange', this.handleVisibility);
+            this.startCatalogPolling();
+        },
+
+        destroy() {
+            if (this.catalogTimer) {
+                clearInterval(this.catalogTimer);
+            }
+
+            document.removeEventListener('visibilitychange', this.handleVisibility);
+        },
+
+        startCatalogPolling() {
+            if (! this.catalogTimer && ! document.hidden) {
+                this.catalogTimer = setInterval(() => this.refreshCatalog(), 30000);
+            }
+        },
+
+        onCatalogVisibilityChange() {
+            if (document.hidden) {
+                if (this.catalogTimer) {
+                    clearInterval(this.catalogTimer);
+                    this.catalogTimer = null;
+                }
+
+                return;
+            }
+
+            this.startCatalogPolling();
+            this.refreshCatalog();
         },
 
         get filteredProducts() {

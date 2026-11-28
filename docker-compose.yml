@@ -7,6 +7,8 @@ services:
     working_dir: /var/www
     volumes:
       - ./:/var/www
+      - ./docker/php-fpm-www.conf:/usr/local/etc/php-fpm.d/www.conf:ro
+      - ./docker/php-opcache.ini:/usr/local/etc/php/conf.d/zz-opcache.ini:ro
     environment:
       TZ: Asia/Jakarta
     depends_on:

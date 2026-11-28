@@ -18,13 +18,17 @@ class ProductCatalog
     /**
      * Katalog aktif yang dipakai Kasir. Di-cache per versi katalog.
      *
+     * Cache hanya berisi array biasa: Laravel tidak mengizinkan kelas di-
+     * unserialize dari cache (config/cache.php serializable_classes = false),
+     * jadi menyimpan model/collection akan kembali sebagai objek rusak.
+     *
      * @return Collection<int, Product>
      */
     public function products(): Collection
     {
         $version = (int) setting('catalog_version', 1);
 
-        return Cache::remember($this->key(self::CACHE_PRODUCTS, $version), now()->addDay(), function () {
+        $rows = $this->rememberArray($this->key(self::CACHE_PRODUCTS, $version), function (): array {
             return Product::query()
                 ->select('products.*')
                 ->join('categories', 'categories.id', '=', 'products.category_id')
@@ -33,9 +37,11 @@ class ProductCatalog
                 ->orderBy('categories.sort_order')
                 ->orderBy('products.sort_order')
                 ->orderBy('products.name')
-                ->with('category')
-                ->get();
+                ->get()
+                ->toArray();
         });
+
+        return Product::hydrate($rows);
     }
 
     /**
@@ -45,13 +51,16 @@ class ProductCatalog
     {
         $version = (int) setting('catalog_version', 1);
 
-        return Cache::remember($this->key(self::CACHE_CATEGORIES, $version), now()->addDay(), function () {
+        $rows = $this->rememberArray($this->key(self::CACHE_CATEGORIES, $version), function (): array {
             return Category::query()
                 ->where('is_active', true)
                 ->orderBy('sort_order')
                 ->orderBy('name')
-                ->get();
+                ->get()
+                ->toArray();
         });
+
+        return Category::hydrate($rows);
     }
 
     /**
@@ -115,6 +124,32 @@ class ProductCatalog
         app(SettingService::class)->forget('catalog_version');
 
         return $version;
+    }
+
+    /**
+     * Ambil array dari cache. Nilai lama yang bukan array (misalnya hasil
+     * serialisasi model dari versi sebelumnya) dibuang dan dihitung ulang.
+     *
+     * @param  callable(): array<int, array<string, mixed>>  $callback
+     * @return array<int, array<string, mixed>>
+     */
+    private function rememberArray(string $key, callable $callback): array
+    {
+        $cached = Cache::get($key);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        if ($cached !== null) {
+            Cache::forget($key);
+        }
+
+        $value = $callback();
+
+        Cache::put($key, $value, now()->addDay());
+
+        return $value;
     }
 
     private function key(string $name, int $version): string

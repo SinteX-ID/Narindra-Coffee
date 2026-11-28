@@ -303,6 +303,30 @@ it('endpoint menu mengikuti perubahan katalog admin', function () {
         ->and($after['products'][0]['name'])->toBe($product->name);
 });
 
+it('cache katalog menyimpan array dan pulih dari nilai lama yang rusak', function () {
+    openKasirShift($this->kasir);
+    $category = Category::factory()->create();
+    Product::factory()->for($category)->create(['price' => 15000]);
+
+    // Simulasi cache lama berisi objek Eloquent yang tidak bisa di-unserialize.
+    Cache::put(ProductCatalog::CACHE_PRODUCTS.':v1', 'model-lama', now()->addDay());
+    Cache::put(ProductCatalog::CACHE_CATEGORIES.':v1', 'model-lama', now()->addDay());
+
+    $first = $this->actingAs($this->kasir)
+        ->getJson(route('kasir.menu'))
+        ->assertOk()
+        ->json();
+    $second = $this->actingAs($this->kasir)
+        ->getJson(route('kasir.menu'))
+        ->assertOk()
+        ->json();
+
+    expect($first)->toBe($second)
+        ->and(Cache::get(ProductCatalog::CACHE_PRODUCTS.':v1'))->toBeArray()
+        ->and(Cache::get(ProductCatalog::CACHE_CATEGORIES.':v1'))->toBeArray()
+        ->and($first['products'][0]['price'])->toBe(15000);
+});
+
 it('katalog kasir menyembunyikan kategori dan produk nonaktif', function () {
     openKasirShift($this->kasir);
     $active = Category::factory()->create(['is_active' => true]);

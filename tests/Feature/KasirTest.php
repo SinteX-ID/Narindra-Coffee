@@ -133,6 +133,47 @@ it('menghitung ulang harga dari database dan menyimpan snapshot item', function 
         ->and($item->note)->toBe('less sugar');
 });
 
+it('menerima payload keranjang dari browser yang memakai productId', function () {
+    openKasirShift($this->kasir);
+    $products = Product::factory()->count(3)->create(['price' => 10000]);
+
+    $cart = $products->map(fn (Product $product, int $index): array => [
+        'productId' => $product->id,
+        'name' => $product->name,
+        'priceAtAdd' => 10000,
+        'currentPrice' => 10000,
+        'qty' => $index + 1,
+        'note' => '',
+        'priceChanged' => false,
+        'available' => true,
+    ])->all();
+
+    $response = $this->actingAs($this->kasir)
+        ->post(route('kasir.orders.store'), orderPayload($cart));
+
+    $order = Order::query()->firstOrFail();
+
+    $response->assertRedirect(route('kasir.payment.show', $order))
+        ->assertSessionHasNoErrors();
+
+    expect($order->items()->count())->toBe(3)
+        ->and($order->total)->toBe(60000);
+});
+
+it('memakai pesan validasi bahasa Indonesia', function () {
+    expect(__('validation.required', ['attribute' => 'nomor meja']))->toBe('nomor meja wajib diisi.');
+
+    openKasirShift($this->kasir);
+
+    $this->actingAs($this->kasir)
+        ->from(route('kasir.index'))
+        ->post(route('kasir.orders.store'), orderPayload([['qty' => 1]]))
+        ->assertRedirect(route('kasir.index'))
+        ->assertSessionHasErrors([
+            'cart_items.0.product_id' => 'Produk pada keranjang tidak valid.',
+        ]);
+});
+
 it('menolak menu yang sedang habis atau tidak aktif', function () {
     openKasirShift($this->kasir);
     $soldOut = Product::factory()->create(['is_sold_out' => true]);

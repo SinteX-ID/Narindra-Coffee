@@ -17,9 +17,19 @@ class OrderRequest extends FormRequest
     {
         $cart = json_decode((string) $this->input('cart', ''), true);
 
-        $this->merge([
-            'cart_items' => is_array($cart) ? array_values($cart) : [],
-        ]);
+        $items = is_array($cart)
+            ? array_values(array_map(
+                fn (mixed $item): array => [
+                    // Frontend menyimpan keranjang dengan kunci camelCase.
+                    'product_id' => is_array($item) ? ($item['product_id'] ?? $item['productId'] ?? null) : null,
+                    'qty' => is_array($item) ? ($item['qty'] ?? null) : null,
+                    'note' => is_array($item) ? ($item['note'] ?? null) : null,
+                ],
+                $cart,
+            ))
+            : [];
+
+        $this->merge(['cart_items' => $items]);
     }
 
     public function rules(): array
@@ -42,6 +52,7 @@ class OrderRequest extends FormRequest
         return [
             'cart_items.required' => 'Keranjang masih kosong.',
             'cart_items.min' => 'Keranjang masih kosong.',
+            'cart_items.*.product_id.required' => 'Produk pada keranjang tidak valid.',
             'cart_items.*.qty.min' => 'Jumlah tiap item minimal 1.',
             'table_label.required_if' => 'Nomor atau nama meja wajib diisi untuk Dine-in.',
         ];

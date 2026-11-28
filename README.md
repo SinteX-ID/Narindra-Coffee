@@ -51,6 +51,16 @@ docker compose exec app ./vendor/bin/pint --test
 
 Ringkasan: `start` = `docker compose up -d`, `stop` = `docker compose down`.
 
+Pada Docker Desktop Windows, bind mount membuat boot Laravel tiap request lebih lama. Jalankan sekali setelah `up` untuk mengaktifkan cache config/route/view:
+
+```bash
+docker compose exec app php artisan optimize
+```
+
+Jalankan `docker compose exec app php artisan optimize:clear` setelah mengubah `.env`, route, atau file Blade.
+
+Image lokal memakai `docker/php-opcache.ini` dengan `opcache.revalidate_freq=30` supaya tidak melakukan stat ribuan file lewat bind mount pada setiap request. Dampaknya: perubahan kode PHP baru terlihat maksimal 30 detik setelah disimpan, dan request pertama setelah container `app` direstart lebih lama saat OPcache dipanaskan.
+
 ## Konfigurasi
 
 Salin `.env.example` menjadi `.env` bila belum ada, lalu sesuaikan. Nilai default sudah mengarah ke container Docker (`DB_HOST=db`). `APP_TIMEZONE=Asia/Jakarta` dan `APP_LOCALE=id`.

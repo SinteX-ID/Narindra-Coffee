@@ -18,8 +18,11 @@ services:
   web:
     image: nginx:alpine
     container_name: narindra-web
-    ports:
-      - "8080:80"
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.narindra.rule=Host(`narindra.localhost`)
+      - traefik.http.services.narindra.loadbalancer.server.port=80
     volumes:
       - ./:/var/www
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
@@ -48,8 +51,11 @@ services:
   phpmyadmin:
     image: phpmyadmin
     container_name: narindra-phpmyadmin
-    ports:
-      - "8081:80"
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.narindra-db.rule=Host(`db.narindra.localhost`)
+      - traefik.http.services.narindra-db.loadbalancer.server.port=80
     environment:
       TZ: Asia/Jakarta
       PMA_HOST: db
@@ -69,3 +75,8 @@ services:
 
 volumes:
   db_data:
+
+networks:
+  default:
+  proxy:
+    external: true

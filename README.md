@@ -5,7 +5,7 @@ POS web untuk kedai kopi UMKM. Dipakai dari HP dan tablet lewat browser. Dibangu
 ## Prasyarat lokal
 
 - Docker Desktop dengan Compose v2 (backend WSL2 di Windows)
-- Port `8080` (aplikasi) dan `8081` (phpMyAdmin) tidak dipakai proses lain
+- Container Traefik dari folder `_proxy` harus berjalan (memegang port `80`)
 
 PHP, Composer, dan Node **tidak perlu dipasang di host** — semuanya dijalankan lewat container.
 
@@ -20,8 +20,8 @@ docker compose up -d
 docker compose down
 ```
 
-- Aplikasi: http://localhost:8080
-- phpMyAdmin: http://localhost:8081 (server `db`, user `narindra`, password `secret`, database `narindra`)
+- Aplikasi: http://narindra.localhost
+- phpMyAdmin: http://db.narindra.localhost (server `db`, user `narindra`, password `secret`, database `narindra`)
 
 ## Perintah umum
 
